@@ -1,0 +1,24 @@
+# Claude 评审记录 — Ember Clash
+
+评审：claude-opus-5-5，经 Sub2API 中转（`sub2api.py codex exec -m claude-opus-5-5`），只读评审。
+门槛：Kai 2026-11-28 立规，百分制 ≥90 才提交。
+
+## 第 1 轮 — 74/100（2026-11-30 约 01:35 UTC，未达标）
+
+分项：完整度 21/25、可玩深度 16/20、手感打磨 16/20、画面原创 17/20、代码结构 14/15。
+Claude 未能直接看截图（无图片输入），按代码评审；截图由我方在浏览器实测目视验收。
+
+发现的问题与处理：
+
+1. `jumpKick active: 99`——跳踢判定窗过长，几乎无法挥空。已改：`config.js` active 改为 40，并 `fighter.js attackBox()` 增加下落判定——跳踢只在下落阶段（`vy >= 1`）才有判定，上升段挥空，跳入须择时。
+2. `Enter` 回标题失效——`frame()` 里 `input.consume('Enter')` 每帧先消耗，`step()` 的 matchEnd 分支再读永远 false。已改：matchEnd 分支改读 `keys.p1Enter`。
+3. KO 击飞死算式 `this.facing * 0 + …`——已删。
+4. `attackBox()` 死三元 `m.range * (kick ? 1 : 1)`——已改为按角色伸展系数：`moveData()` 里 punch 按 `punchReach`、kick 按 `kickReach` 缩放（Rook 拳 1.12 / Mira 腿 1.15），同时回应了“两角色打法差异太小”的扣分。
+5. `random.js` 死导出 `makeBag`——已删。
+6. 高/低段拆分建议——未做：需改输入与格挡体系，风险大于收益；`height` 字段保留为招式描述。
+7. 跳踢判定框 y 范围——评审自认“按身体相对位置算，实际是对的”，不改。
+8. Versus 画面纯黑底——已改：`render.js overlay('versus')` 先画舞台再罩暗层，与标题屏一致。
+
+另：首轮评审后发现 roundEnd 期间败者受击闪白不消退（`step()` 在 roundEnd 分支直接 return，fighter 未更新）——已修：roundEnd 每帧继续跑双方 `update(empty, …)`，败者以本色倒地。截图已按最终代码重截 4 张。
+
+## 第 2 轮 — （待填）
