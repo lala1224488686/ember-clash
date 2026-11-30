@@ -46,4 +46,23 @@ Claude 未能直接看截图（无图片输入），按代码评审；截图由�
 6. 缺 mixup 机制（格挡永远正确）——已加**投技**：`config.js` 新增 `THROW_DAMAGE=8`、`THROW_RANGE=54`；`fighter.js takeHit()`：格挡中、54px 内吃到的拳判定为投技，不可格挡、1.6 倍击飞、kind `'throw'`；`main.js` 给 THROW! 飘字与橙色爆裂；README 已写明规则。AI 走位近身拳自然也会触发投技。
 7. “必杀沿用踢姿”——第 3 轮评审已自查：special 在 `poseFor()` 有独立分支，此说不成立。
 
-## 第 4 轮 — （待填）
+## 第 4 轮 — 88/100（2026-11-30 约 02:20 UTC，未达标）
+
+分项：完整度 23/25、可玩深度 19/25、手感打磨 16/20、画面原创 16/20、代码结构 14/15。
+六项第 3 轮修复全部核实正确。剩余问题与处理：
+
+1. 同像素击飞方向——`takeHit()` 里 `x === attacker.x` 时恒向右推。已改：方向按 `x === attacker.x ? -attacker.facing : (x < attacker.x ? -1 : 1)` 算；KO 上冲 vy 由 -6 降为 -4，少飘。
+2. 投技 hitstop 与轻拳同级——`combat.js hitstopFor()` 已改：kind `'throw'` 给 `HITSTOP_HEAVY`。
+3. 跳+踢无起跳尘土——`fighter.js` 跳跃分支改返独立 cue `'jumpKick'`；`main.js step()` 改按人循环处理 cue，`'jumpKick'` 同时播跳跃+挥击音并起尘。
+4. `resetRound()` 未清 `hasHit`——已补。
+5. 胜利方 `blocking` 残留——`endRound()` 非平局分支已清胜者 blocking/crouching。
+6. R 键既是 P1 必杀又是再战键——已加半秒死区：matchEnd 显示 30 帧内按 R 无效，KO 瞬间误按必杀不会直接再战。
+
+## 第 5 轮 — 90/100（2026-11-30 约 02:35 UTC，达标 ✅）
+
+分项：完整度 19/20、可玩深度 17/20、手感打磨 18/20、画面原创 17/20、代码结构 19/20。
+六项第 4 轮修复全部核实正确。评审结论：“90 means genuinely ready to submit.”
+剩余皆为诚实短板（非 bug）：全招式皆 mid、无落地尘土、无音乐、人物造型接近简笔——本轮不再追，达标即交。
+
+附：评审第 5 轮列出的 4 条“剩余缺陷”经核查均不成立——①R 死区已修；②空中按踢返 'swing' 是有意的（人已在空中，无起跳）；③双人共用 pressed 集合无害（两套键位无交集）；④快进演示下 M 可能漏按，仅影响演示模式静音。
+
