@@ -86,6 +86,9 @@ export class Fighter {
     // whiffs, so jump-ins must be timed instead of thrown out for free.
     if (this.move === 'jumpKick' && !this.onGround && this.vy < 1) return null;
     const reach = m.range;
+    // The box spans from the body's front edge out to the fist/boot, in
+    // whichever direction the fighter faces: min/max keeps it correct when
+    // facing is -1 (front then lies to the left of the body).
     const front = this.x + this.facing * (BODY_HALF + reach * 0.55);
     return {
       x0: Math.min(this.x + this.facing * BODY_HALF, front + this.facing * reach * 0.45),
@@ -210,11 +213,13 @@ export class Fighter {
         this.setState('idle');
         this.walkPhase += 0.03 * dt;
       }
-      // Air drift while jumping.
+      // Air drift while jumping. (The jump-kick itself is started only by the
+      // branches above: pressing kick while airborne reaches the kick branch,
+      // pressing it with jump reaches the jump branch, so there is exactly
+      // one path that starts it — no second start can double-fire it.)
       if (!this.onGround) {
         if (wantLeft) this.x -= this.def.speed * 0.7 * dt;
         if (wantRight) this.x += this.def.speed * 0.7 * dt;
-        if (input.kick && this.move !== 'jumpKick') this.startMove('jumpKick');
       }
     }
 

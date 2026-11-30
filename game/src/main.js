@@ -145,6 +145,17 @@ export class Game {
     if (outcome.type === 'draw') {
       this.showBanner('DRAW', 'nobody takes this round', '#ffffff', 110);
       this.say('Draw round. Nobody takes it.');
+      if (this.a.hp <= 0 && this.b.hp <= 0) {
+        // Both fell on the same frame: both go down instead of standing in
+        // whatever state the hit left them in.
+        this.a.setState('ko'); this.a.dead = true;
+        this.b.setState('ko'); this.b.dead = true;
+        sfx.play('ko');
+      } else {
+        // Time-up draw with both fighters alive: stand down cleanly.
+        this.a.setState('idle'); this.a.move = null;
+        this.b.setState('idle'); this.b.move = null;
+      }
     } else {
       const w = outcome.winner;
       const l = w === this.a ? this.b : this.a;
@@ -286,6 +297,12 @@ function frame(now) {
   acc += elapsed;
   const budget = DEMO ? DEMO_SPEED * 4 : 4;
   let n = 0;
+  // Note the ordering: each step reads the keys, consumes the one-shot Enter
+  // into keys.p1Enter, runs, then clears the edges with endFrame(). A key
+  // pressed between steps is therefore seen by exactly one step, and the
+  // mute key (KeyM) is read after the loop on purpose, so it is never eaten
+  // by a step's endFrame(). At normal speed (budget 4, one step a frame in
+  // practice) this is a non-issue; in demo fast-forward the same rule holds.
   while (acc >= 1000 / 60 && n < budget) {
     acc -= 1000 / 60;
     const keys = input.read();
