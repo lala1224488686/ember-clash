@@ -122,13 +122,18 @@ export class Fighter {
     if (this.hp <= 0) {
       this.dead = true;
       this.setState('ko');
-      this.vx = (this.x < attacker.x ? -1 : 1) * box.knock * 1.4;
-      this.vy = -6;
+      // Knock away from the attacker; if the two stand on the exact same
+      // pixel, fall back to the attacker's facing so the push never goes
+      // through the attacker's body.
+      const dir = this.x === attacker.x ? -attacker.facing : (this.x < attacker.x ? -1 : 1);
+      this.vx = dir * box.knock * 1.4;
+      this.vy = -4;
       return { kind: 'ko', damage: dmg, blocked };
     }
     this.setState('hit');
     this.move = null;
-    this.vx = (this.x < attacker.x ? -1 : 1) * (isThrow ? box.knock * 1.6 : box.knock);
+    const dir = this.x === attacker.x ? -attacker.facing : (this.x < attacker.x ? -1 : 1);
+    this.vx = dir * (isThrow ? box.knock * 1.6 : box.knock);
     return { kind: isThrow ? 'throw' : blocked ? 'block' : 'hit', damage: dmg, blocked: blocked && !isThrow };
   }
 
@@ -146,6 +151,7 @@ export class Fighter {
     this.state = 'idle';
     this.stateT = 0;
     this.move = null;
+    this.hasHit = false;
     this.dead = false;
     this.blocking = false;
     this.crouching = false;
@@ -200,7 +206,7 @@ export class Fighter {
         this.onGround = false;
         this.setState('jump');
         // Jump and kick together: a jump-in kick, with the swing cue.
-        if (input.kick && this.startMove('jumpKick')) return 'swing';
+        if (input.kick && this.startMove('jumpKick')) return 'jumpKick';
         return 'jump';
       } else if (input.punch) {
         if (this.startMove('punch')) return 'swing';

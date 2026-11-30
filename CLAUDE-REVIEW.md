@@ -33,4 +33,17 @@ Claude 未能直接看截图（无图片输入），按代码评审；截图由�
 5. 平局轮次双方状态未设定——`endRound()` draw 分支已补：双亡则双双 ko、时间平局则双双 idle（注：takeHit 本已在 HP 归零时置 ko，此处为防御性明确）。
 6. “必杀沿用踢姿”——评审误读：`render.js poseFor()` 里 special 有独立分支（双臂张开、前倾突进），与 kick/jumpKick 分支分开；第 3 轮已请评审自查。
 
-## 第 3 轮 — （待填）
+## 第 3 轮 — 77/100（2026-11-30 约 02:00 UTC，未达标；评审自认“更严”，分项权重也变了）
+
+分项：完整度 18/20、可玩深度 14/20、手感打磨 15/20、画面原创 15/20、代码结构 15/20。
+四项第 2 轮修复核实正确。剩余问题与处理：
+
+1. 跳+踢同帧无挥击音效——`update()` 跳跃分支调 `startMove('jumpKick')` 后仍 return `'jump'`。已改：同帧按踢时 return `'swing'`。
+2. 跳踢 48 帧锁定是“未注明的设定”——已在 `config.js` jumpKick 行注明：跳踢是承诺性招式，一旦出手骑到落地、恢复前不能再动。
+3. 时间平局分支残留 blocking/crouching——`endRound()` draw 分支已清双方 blocking/crouching；`resetRound()` 也补全：blocking、crouching、onGround 全部复位。
+4. `input.js` 双集合脆弱——评审自认“当前代码无实际 bug”，仅为结构意见；不改。
+5. KO 姿势沿用死亡瞬间的关节——`render.js poseFor()` 已加独立 `'ko'` 分支：双臂垂放、双腿微屈的瘫软姿势。
+6. 缺 mixup 机制（格挡永远正确）——已加**投技**：`config.js` 新增 `THROW_DAMAGE=8`、`THROW_RANGE=54`；`fighter.js takeHit()`：格挡中、54px 内吃到的拳判定为投技，不可格挡、1.6 倍击飞、kind `'throw'`；`main.js` 给 THROW! 飘字与橙色爆裂；README 已写明规则。AI 走位近身拳自然也会触发投技。
+7. “必杀沿用踢姿”——第 3 轮评审已自查：special 在 `poseFor()` 有独立分支，此说不成立。
+
+## 第 4 轮 — （待填）

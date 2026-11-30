@@ -28,11 +28,13 @@ export function resolveHits(a, b) {
   return events;
 }
 
-// Freeze frames for a hit, so blows land with weight.
+// Freeze frames for a hit, so blows land with weight. A throw gets the
+// heavy freeze: it must feel different from a blocked jab.
 export function hitstopFor(events) {
   let stop = 0;
   for (const e of events) {
     if (e.result.kind === 'ko') stop = Math.max(stop, HITSTOP_HEAVY + 6);
+    else if (e.result.kind === 'throw') stop = Math.max(stop, HITSTOP_HEAVY);
     else if (e.box.move === 'special' || e.box.move === 'kick') stop = Math.max(stop, HITSTOP_HEAVY);
     else stop = Math.max(stop, HITSTOP_LIGHT);
   }

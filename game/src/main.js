@@ -164,6 +164,7 @@ export class Game {
       const l = w === this.a ? this.b : this.a;
       w.roundsWon++;
       w.setState('win');
+      w.blocking = false; w.crouching = false;
       l.setState('ko');
       l.dead = true;
       this.showBanner(outcome.type === 'ko' ? 'K.O.!' : 'TIME UP', `${w.name} takes round ${this.round}`, '#ff5a3c', 130);
@@ -234,7 +235,10 @@ export class Game {
       return;
     }
     if (this.mode === 'matchEnd') {
-      if (input.consume('KeyR')) { sfx.play('select'); this.startMatch(this.vsCPU); }
+      // R is also P1's special key, so a rematch only counts once the result
+      // has been on screen a beat: a special thrown at the KO moment must
+      // never rematch by accident.
+      if (input.consume('KeyR') && this.modeT > 30) { sfx.play('select'); this.startMatch(this.vsCPU); }
       else if (keys.p1Enter) { this.mode = 'title'; this.modeT = 0; }
       return;
     }
@@ -247,9 +251,14 @@ export class Game {
     const inB = this.b.ai ? this.b.ai.decide(this.b, this.a) : keys.p2;
     const cueA = this.a.update(inA, this.b, dt);
     const cueB = this.b.update(inB, this.a, dt);
-    if (cueA === 'swing' || cueB === 'swing') sfx.play('swing');
-    if (cueA === 'jump' || cueB === 'jump') { sfx.play('jump'); this.dust((cueA === 'jump' ? this.a : this.b).x, GROUND_Y); }
-    if (cueA === 'special' || cueB === 'special') sfx.play('special');
+    // One cue per fighter: a jump kicks up dust, a swing whooshes, a jump-in
+    // kick does both (it is a jump and a swing at once).
+    for (const [cue, f] of [[cueA, this.a], [cueB, this.b]]) {
+      if (cue === 'jump') { sfx.play('jump'); this.dust(f.x, GROUND_Y); }
+      else if (cue === 'jumpKick') { sfx.play('jump'); sfx.play('swing'); this.dust(f.x, GROUND_Y); }
+      else if (cue === 'swing') sfx.play('swing');
+      else if (cue === 'special') sfx.play('special');
+    }
 
     const events = resolveHits(this.a, this.b);
     if (events.length > 0) {
