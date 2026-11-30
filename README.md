@@ -29,8 +29,8 @@ On the title screen press **1** for a match against the CPU, **2** for two playe
 
 ## The fight
 
-- **Punch** is fast and short; **kick** reaches further and hits harder but recovers slower; **jump + kick** is a jump-in. A **special** costs half a full meter and lunges through with heavy damage.
-- **Blocking** (hold down/back) stops almost everything — one chip damage leaks through, so a cornered fighter still loses a war of attrition.
+- **Punch** is fast and short; **kick** reaches further and hits harder but recovers slower; **jump + kick** is a jump-in. A **special** costs half a full meter and lunges through with heavy damage. A jump kick is a commitment: once thrown you ride it to the ground.
+- **Blocking** (hold down/back) stops almost everything — one chip damage leaks through, so a cornered fighter still loses a war of attrition. But blocking has an answer: a **punch at point-blank range on a blocking foe is a throw** — unblockable, 8 damage, big knockback. Turtling forever loses.
 - The **meter** fills when you land hits and when you take them, so comebacks are real: a fighter at low health with a full meter is the most dangerous fighter on the screen.
 - First to **2 rounds** wins the match. A round ends on a K.O. or when the 60-second timer runs out — then the fighter with more health takes it.
 

@@ -88,6 +88,15 @@ function poseFor(f) {
     const lean = Math.min(10, t) * 0.8;
     p.head.x = -lean * f.facing; p.shoulder.x = -lean * 0.7 * f.facing;
     p.handF.y = -88 * s; p.handB.y = -86 * s;
+  } else if (st === 'ko') {
+    // Limp: arms slack at the sides, legs slightly bent — the fallen body
+    // never keeps the joints of the move it died in.
+    p.handF = { x: 6 * f.facing, y: -50 * s };
+    p.elbowF = { x: 10 * f.facing, y: -64 * s };
+    p.handB = { x: -8 * f.facing, y: -48 * s };
+    p.elbowB = { x: -12 * f.facing, y: -62 * s };
+    p.footF.x = 20 * f.facing; p.footB.x = -18 * f.facing;
+    p.kneeF.y = -24 * s; p.kneeB.y = -24 * s;
   } else if (st === 'win') {
     const wave = Math.sin(t * 0.12) * 6;
     p.handF = { x: 10 * f.facing, y: -118 * s + wave };

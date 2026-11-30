@@ -152,9 +152,12 @@ export class Game {
         this.b.setState('ko'); this.b.dead = true;
         sfx.play('ko');
       } else {
-        // Time-up draw with both fighters alive: stand down cleanly.
+        // Time-up draw with both fighters alive: stand down cleanly, with
+        // no stale guard state carried into the next round.
         this.a.setState('idle'); this.a.move = null;
+        this.a.blocking = false; this.a.crouching = false;
         this.b.setState('idle'); this.b.move = null;
+        this.b.blocking = false; this.b.crouching = false;
       }
     } else {
       const w = outcome.winner;
@@ -262,6 +265,11 @@ export class Game {
           this.burst(hx, hy, 8, '#9fd8ff', 4);
           sfx.play('block');
           this.floatText(hx, hy - 20, 'BLOCK', '#9fd8ff');
+        } else if (e.result.kind === 'throw') {
+          this.burst(hx, hy, 14, '#ff9a4d', 6);
+          this.shake = Math.max(this.shake, 7);
+          sfx.play('punch');
+          this.floatText(hx, hy - 24, 'THROW!', '#ff9a4d', true);
         } else {
           const col = e.box.move === 'special' ? '#ffd94d' : '#ffe9b8';
           this.burst(hx, hy, e.box.move === 'punch' ? 10 : 16, col, 6);

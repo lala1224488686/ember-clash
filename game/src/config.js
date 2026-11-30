@@ -19,10 +19,12 @@ export const MAX_METER = 100;
 export const MOVES = {
   punch: { damage: 6, range: 64, startup: 5, active: 4, recovery: 9, knock: 3.2, height: 'mid', meter: 7 },
   kick: { damage: 10, range: 88, startup: 9, active: 5, recovery: 14, knock: 5.0, height: 'mid', meter: 10 },
-  jumpKick: { damage: 11, range: 78, startup: 0, active: 40, recovery: 8, knock: 5.5, height: 'mid', meter: 9 },
+  jumpKick: { damage: 11, range: 78, startup: 0, active: 40, recovery: 8, knock: 5.5, height: 'mid', meter: 9 }, // a jump kick is a commitment: once thrown, the fighter rides it to the ground (48 frames) and cannot act again until it recovers
   special: { damage: 18, range: 120, startup: 12, active: 8, recovery: 22, knock: 9.0, height: 'mid', meter: -50 },
 };
 export const BLOCK_CHIP = 1; // damage that leaks through a block
+export const THROW_DAMAGE = 8; // a throw's damage: unblockable, point-blank only
+export const THROW_RANGE = 54; // px: a punch this close to a blocking foe is a throw
 export const HITSTOP_LIGHT = 4; // frozen frames on a light hit
 export const HITSTOP_HEAVY = 7; // frozen frames on a heavy hit / KO
 export const METER_ON_TAKEN = 5; // meter gained when hurt

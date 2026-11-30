@@ -7,7 +7,7 @@
 // An attack is startup -> active -> recovery; the hitbox only lives while
 // the move is active, so spacing and timing are the whole game.
 
-import { GRAVITY, GROUND_Y, MAX_HP, MAX_METER, MOVES, BLOCK_CHIP, METER_ON_TAKEN } from './config.js';
+import { GRAVITY, GROUND_Y, MAX_HP, MAX_METER, MOVES, BLOCK_CHIP, METER_ON_TAKEN, THROW_DAMAGE, THROW_RANGE } from './config.js';
 
 const BODY_HALF = 26; // half-width of the hurtbox
 const BODY_HEIGHT = 96;
@@ -111,7 +111,11 @@ export class Fighter {
   takeHit(box, attacker) {
     if (this.dead || this.state === 'ko') return null;
     const blocked = this.blocking && this.onGround && this.facing === -attacker.facing;
-    const dmg = blocked ? BLOCK_CHIP : box.damage;
+    // The mixup: a punch that lands on a blocking foe at point-blank range
+    // is a throw — it cannot be blocked. Turtling forever loses.
+    const isThrow = blocked && box.move === 'punch'
+      && Math.abs(this.x - attacker.x) < THROW_RANGE;
+    const dmg = isThrow ? THROW_DAMAGE : blocked ? BLOCK_CHIP : box.damage;
     this.hp = Math.max(0, this.hp - dmg);
     this.meter = Math.min(MAX_METER, this.meter + METER_ON_TAKEN);
     this.flash = 4;
@@ -124,8 +128,8 @@ export class Fighter {
     }
     this.setState('hit');
     this.move = null;
-    this.vx = (this.x < attacker.x ? -1 : 1) * box.knock;
-    return { kind: blocked ? 'block' : 'hit', damage: dmg, blocked };
+    this.vx = (this.x < attacker.x ? -1 : 1) * (isThrow ? box.knock * 1.6 : box.knock);
+    return { kind: isThrow ? 'throw' : blocked ? 'block' : 'hit', damage: dmg, blocked: blocked && !isThrow };
   }
 
   gainMeter(n) {
@@ -144,6 +148,8 @@ export class Fighter {
     this.move = null;
     this.dead = false;
     this.blocking = false;
+    this.crouching = false;
+    this.onGround = true;
     this.flash = 0;
   }
 
@@ -193,8 +199,8 @@ export class Fighter {
         this.vy = this.def.jump;
         this.onGround = false;
         this.setState('jump');
-        // Jump-in kick: pressing kick mid-air throws the jump kick.
-        if (input.kick) this.startMove('jumpKick');
+        // Jump and kick together: a jump-in kick, with the swing cue.
+        if (input.kick && this.startMove('jumpKick')) return 'swing';
         return 'jump';
       } else if (input.punch) {
         if (this.startMove('punch')) return 'swing';
