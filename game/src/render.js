@@ -422,6 +422,7 @@ export class Renderer {
       ctx.font = '15px sans-serif';
       ctx.fillText('Built for make.fun · best-two-player-fighting-game-20261129-1200', VIEW_W / 2, 508);
     } else if (kind === 'versus') {
+      drawStage(ctx, game.time);
       ctx.fillStyle = 'rgba(16,6,28,0.88)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       ctx.textAlign = 'center';

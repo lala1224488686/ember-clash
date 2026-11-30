@@ -19,7 +19,7 @@ export const MAX_METER = 100;
 export const MOVES = {
   punch: { damage: 6, range: 64, startup: 5, active: 4, recovery: 9, knock: 3.2, height: 'mid', meter: 7 },
   kick: { damage: 10, range: 88, startup: 9, active: 5, recovery: 14, knock: 5.0, height: 'mid', meter: 10 },
-  jumpKick: { damage: 11, range: 78, startup: 0, active: 99, recovery: 8, knock: 5.5, height: 'mid', meter: 9 },
+  jumpKick: { damage: 11, range: 78, startup: 0, active: 40, recovery: 8, knock: 5.5, height: 'mid', meter: 9 },
   special: { damage: 18, range: 120, startup: 12, active: 8, recovery: 22, knock: 9.0, height: 'mid', meter: -50 },
 };
 export const BLOCK_CHIP = 1; // damage that leaks through a block
@@ -40,6 +40,8 @@ export const FIGHTERS = {
     jump: -11.0,
     punchDamage: 7,
     kickDamage: 11,
+    punchReach: 1.12, // Rook's jab out-reaches Mira's: the spacing game differs per fighter.
+    kickReach: 1.0,
     colors: {
       skin: '#e8b08a', cloth: '#c33d21', clothDark: '#8e2a15', trim: '#ffb347',
       hair: '#3a1c10', belt: '#5c2e12', boot: '#4a2410', glow: '#ff7a2f',
@@ -55,6 +57,8 @@ export const FIGHTERS = {
     jump: -12.2,
     punchDamage: 6,
     kickDamage: 9,
+    punchReach: 1.0,
+    kickReach: 1.15, // Mira's kick out-reaches Rook's: she wins the footsie game, he wins up close.
     colors: {
       skin: '#f0c8a0', cloth: '#1f7a8c', clothDark: '#14586a', trim: '#7fe3f0',
       hair: '#123a4a', belt: '#0f2f3d', boot: '#14343f', glow: '#39c2d7',

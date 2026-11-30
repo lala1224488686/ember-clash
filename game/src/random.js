@@ -12,13 +12,3 @@ export function mulberry32(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-
-// A tiny shuffle-bag: draws without repeating until the bag is empty.
-export function makeBag(rand, items) {
-  let bag = [];
-  return function draw() {
-    if (bag.length === 0) bag = [...items];
-    const i = Math.floor(rand() * bag.length);
-    return bag.splice(i, 1)[0];
-  };
-}

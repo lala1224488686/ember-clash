@@ -221,7 +221,7 @@ export class Game {
     }
     if (this.mode === 'matchEnd') {
       if (input.consume('KeyR')) { sfx.play('select'); this.startMatch(this.vsCPU); }
-      else if (input.consume('Enter')) { this.mode = 'title'; this.modeT = 0; }
+      else if (keys.p1Enter) { this.mode = 'title'; this.modeT = 0; }
       return;
     }
     if (this.mode !== 'fight') return;

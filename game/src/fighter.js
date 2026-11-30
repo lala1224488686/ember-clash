@@ -66,11 +66,15 @@ export class Fighter {
   moveData() {
     if (!this.move) return null;
     const base = MOVES[this.move];
-    // Per-fighter damage flavour: Rook hits a touch harder, Mira a touch less.
+    // Per-fighter flavour: Rook hits a touch harder with a longer jab,
+    // Mira's kick reaches further. The matchup is not a mirror.
     const dmg = this.move === 'punch' ? this.def.punchDamage
       : this.move === 'kick' ? this.def.kickDamage
       : base.damage;
-    return { ...base, damage: dmg };
+    const reach = this.move === 'punch' ? base.range * this.def.punchReach
+      : this.move === 'kick' ? base.range * this.def.kickReach
+      : base.range;
+    return { ...base, damage: dmg, range: reach };
   }
 
   // Where the fist/boot is right now, while the move is active.
@@ -78,7 +82,10 @@ export class Fighter {
     const m = this.moveData();
     if (!m || this.state !== 'attack') return null;
     if (this.moveT < m.startup || this.moveT >= m.startup + m.active) return null;
-    const reach = m.range * (this.move === 'kick' ? 1 : 1);
+    // A jump kick only threatens on the way down: pressing it on the way up
+    // whiffs, so jump-ins must be timed instead of thrown out for free.
+    if (this.move === 'jumpKick' && !this.onGround && this.vy < 1) return null;
+    const reach = m.range;
     const front = this.x + this.facing * (BODY_HALF + reach * 0.55);
     return {
       x0: Math.min(this.x + this.facing * BODY_HALF, front + this.facing * reach * 0.45),
@@ -108,7 +115,7 @@ export class Fighter {
     if (this.hp <= 0) {
       this.dead = true;
       this.setState('ko');
-      this.vx = this.facing * 0 + (this.x < attacker.x ? -1 : 1) * box.knock * 1.4;
+      this.vx = (this.x < attacker.x ? -1 : 1) * box.knock * 1.4;
       this.vy = -6;
       return { kind: 'ko', damage: dmg, blocked };
     }
